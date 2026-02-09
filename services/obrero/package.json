@@ -1,0 +1,14 @@
+{
+  "name": "obrero-js",
+  "version": "1.0.0",
+  "description": "Worker determinista para sincronizar PocketBase, Vector-Factory y Qdrant.",
+  "main": "obrero.js",
+  "scripts": {
+    "start": "node obrero.js"
+  },
+  "dependencies": {
+    "axios": "^1.6.8",
+    "uuid": "^9.0.1",
+    "pocketbase": "0.19.0"
+  }
+}

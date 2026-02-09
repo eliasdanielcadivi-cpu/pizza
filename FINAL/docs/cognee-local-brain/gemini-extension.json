@@ -1,0 +1,15 @@
+{
+  "name": "cognee-local-brain",
+  "version": "1.0.0",
+  "description": "Sistema de recuperación cognitiva local encapsulado.",
+  "mcpServers": {
+    "cognee-indexer": {
+      "command": "${extensionPath}/venv/bin/python", 
+      "args": ["${extensionPath}/codigo_fuente/servidor_mcp.py"],
+      "env": {
+        "PYTHONUTF8": "1"
+      }
+    }
+  },
+  "contextFileName": "configuracion/GEMINI.md"
+}

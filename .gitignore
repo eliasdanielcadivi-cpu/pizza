@@ -1,3 +1,57 @@
 BD/pkb/Documentacion/site
 BD/redis/docs
 FINAL/docs/DocshabilidadesAgentes/ArtropicGithub/skills
+# Python
+*.pyc
+__pycache__/
+.venv/
+venv/
+.Python/
+.mypy_cache/
+.pytest_cache/
+
+# Node.js
+node_modules/
+npm-debug.log
+yarn-debug.log
+yarn-error.log
+.pnp/
+.pnp.js
+
+# Logs and databases
+*.log
+*.sqlite
+*.db
+logs/
+cache.sqlite
+
+# OS generated files
+.DS_Store
+.Trashes
+Thumbs.db
+
+# Gemini CLI specific
+.gemini/
+
+# Additional project-specific ignores
+.claude/
+.qwen/
+BD/cognee/Documentacion/definitiva/
+BD/cognee/gestion/Ordenado/
+BD/pkb/
+BD/db/
+BD/db_optimo/
+FINAL/db/
+FINAL/db_optimo/
+FINAL/models/
+TRON/
+docs/conee/SABIDURIA/
+docs/conee/output/
+gestion-pizza/pruebas-pocketbase/Documentacion/site-master/
+mensajes a whatsapp/
+# Further refinements based on last git status
+FINAL/docs/Documentación-definitiva-cognee/
+FINAL/docs/cognee-local-brain/nuevo_sistema_busqueda/storage/
+*.bak
+*.zip
+gestion-pizza/*/package.json
