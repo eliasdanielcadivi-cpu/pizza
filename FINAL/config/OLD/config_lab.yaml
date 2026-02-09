@@ -1,0 +1,28 @@
+# Configuración Base para el Laboratorio
+ingesta:
+  # Estos valores NO se pueden cambiar en vivo sin re-ingestar
+  documento_path: "data/maestro_mixto.md"
+  node_set: "lab_session_1"
+
+embedding_config:
+  provider: "fastembed"
+  model: "BAAI/bge-m3"
+  dimensions: 1024
+  huggingface_tokenizer: "BAAI/bge-m3"
+
+llm_config:
+  provider: "ollama"
+  model: "llama3.2:3b" # Tu modelo rápido
+  endpoint: "http://localhost:11434/v1"
+  api_key: "ollama"
+
+database_config:
+  graph_provider: "kuzu"
+  vector_provider: "lancedb"
+  root_path: "db_lab"
+  vector_db_path: "db_lab/lancedb_data"
+
+# Valores por defecto para el inicio de sesión
+session_defaults:
+  search_type: "GRAPH_COMPLETION" # Empezamos con el Rey
+  top_k: 5

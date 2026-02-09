@@ -1,0 +1,34 @@
+# Configuración Táctica para Entornos de Bajos Recursos (<4GB RAM)
+# Basado en Documentación: Setup Configuration (Línea 1920)
+
+general:
+  # Dataset lógico para aislar esta prueba
+  dataset_name: "dataset_tactico_v1"
+  # Documento fuente
+  documento_path: "data/maestro.md"
+
+embedding_config:
+  # Documentación: Embedding Providers (Línea 2345) - Fastembed es CPU-friendly
+  provider: "fastembed"
+  model: "BAAI/bge-small-en-v1.5"
+  dimensions: 384
+  huggingface_tokenizer: "BAAI/bge-small-en-v1.5"
+
+llm_config:
+  # Documentación: LLM Providers (Línea 1992)
+  provider: "ollama" 
+  # SELECCIÓN ESTRATÉGICA: 2.0 GB RAM vs 4.9 GB del 8b
+  #model: "llama3.1:8b" 
+  #model: "gemma3:4b"
+  model: "qwen2.5:3b" # Cambiar gemma3:4b por este
+  endpoint: "http://localhost:11434/v1"
+  api_key: "ollama"
+  # Modo JSON para estructurar salidas (Línea 2155)
+  instructor_mode: "json_mode" 
+
+database_config:
+  # Documentación: Graph Stores (Línea 3023) y Vector Stores (Línea 2731)
+  graph_provider: "kuzu"     # File-based, bajo consumo
+  vector_provider: "lancedb" # File-based, bajo consumo
+  root_path: "db_optimo"
+  vector_db_path: "db_optimo/lancedb_data"

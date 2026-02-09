@@ -1,0 +1,3 @@
+# Requirements for Cognee Documentation Querying Tools
+# No external dependencies required - only uses Python standard library
+# Python 3.6+

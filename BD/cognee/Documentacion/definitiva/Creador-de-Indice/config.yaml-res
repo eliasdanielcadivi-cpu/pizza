@@ -1,0 +1,20 @@
+# Configuration file for documentation indexer
+# Files and directories to exclude from indexing
+
+exclusions:
+  # Specific files that make noise
+  files:
+    - "descarga_definitiva.py"
+    - "QWEN.md"
+    - "TODO.md"
+  
+  # Directories to exclude completely
+  directories:
+    - "cognee-cloud"
+    - "how-to-guides/cognee-cloud"
+  
+  # Full paths to exclude (useful for specific files anywhere in the structure)
+  paths:
+    - "/home/daniel/tron/programas/ProyectoPizza/BD/cognee/Documentacion/definitiva/descarga_definitiva.py"
+    - "/home/daniel/tron/programas/ProyectoPizza/BD/cognee/Documentacion/definitiva/QWEN.md"
+    - "/home/daniel/tron/programas/ProyectoPizza/BD/cognee/Documentacion/definitiva/TODO.md"

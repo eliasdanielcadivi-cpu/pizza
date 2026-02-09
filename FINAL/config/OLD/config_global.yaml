@@ -1,0 +1,20 @@
+# Parámetros Globales del Laboratorio de Experimentación `FINAL`
+# Define las rutas y configuraciones de base que no cambian entre pruebas.
+
+rutas:
+  datos_entrada: "data/"
+  logs: "logs/"
+  modelos: "models/"
+  db: "db/"
+
+bases_de_datos:
+  qdrant_path: "db/qdrant"
+  kuzu_path: "db/kuzu"
+  tracking_db: "db/tracking.sqlite"
+
+modelos_extraccion_llm:
+  # Modelo para extraer las tripletas [Sujeto, Relación, Objeto]
+  # Debe ser pequeño para cumplir la restricción de RAM.
+  modelo_llm: "tinyllama:1.1b"
+  # En caso de necesitar un fallback o una alternativa.
+  # modelo_llm_alternativo: "phi3:mini"

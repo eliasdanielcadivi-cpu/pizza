@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  pocketbase:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pizza_pocketbase_new
+    restart: unless-stopped
+    ports:
+      - "8090:8090"
+    volumes:
+      - ./pb_data:/pb_data
+      - ./config:/config
+      - ./scripts:/scripts
+    environment:
+      - PB_ENCRYPTION_KEY=${PB_ENCRYPTION_KEY}
+      - ADMIN_EMAIL=${ADMIN_EMAIL:-admin@pizzaproject.local}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-SuperSecurePassword123!}
+      - POCKETBASE_URL=http://localhost:8090
+    networks:
+      - pizza_net
+    deploy:
+      resources:
+        limits:
+          memory: 150M
+
+networks:
+  pizza_net:
+    driver: bridge

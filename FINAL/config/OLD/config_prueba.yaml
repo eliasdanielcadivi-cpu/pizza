@@ -1,0 +1,36 @@
+# Configuración para la prueba de ingesta de Cognee
+prueba:
+  # Documento a ser ingerido
+  documento_path: "data/maestro.md"
+  # Nombre de la colección en la base de datos
+  node_set: "maestro_virgen"
+
+# Configuración del proveedor de embeddings (CPU-friendly)
+embedding_config:
+  provider: "fastembed"
+  model: "BAAI/bge-small-en-v1.5"
+  # La dimensión debe coincidir con el modelo: bge-small-en-v1.5 tiene 384
+  dimensions: 384
+  # Fastembed usa tokenizers de HuggingFace, no TikToken.
+  # Esta variable es crucial para evitar errores.
+  huggingface_tokenizer: "BAAI/bge-small-en-v1.5"
+
+# Configuración del LLM para extracción de entidades (local con Ollama)
+llm_config:
+  provider: "ollama"
+  model: "llama3.1:8b"
+  # Endpoint local de Ollama
+  endpoint: "http://localhost:11434"
+  # Clave API requerida por la configuración de Cognee para Ollama
+  api_key: "ollama"
+
+# Configuración de las bases de datos locales (sin servidor)
+database_config:
+  # Proveedor de grafos por defecto y local. La ruta se gestiona con SYSTEM_ROOT_DIRECTORY.
+  graph_provider: "kuzu"
+  # Proveedor de vectores por defecto y local.
+  vector_provider: "lancedb"
+  # Directorio raíz para las bases de datos locales.
+  root_path: "db"
+  # Ruta específica para la base de datos de vectores LanceDB.
+  vector_db_path: "db/lancedb_data"

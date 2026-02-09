@@ -1,0 +1,14 @@
+prueba_activa:
+  nombre: Prueba_BGE_Small_Base
+  descripcion: "Prueba de rendimiento y precisi\xF3n base con el modelo recomendado\
+    \ BGE-Small-en-v1.5 y configuraciones por defecto."
+  embedding_config:
+    modelo_label: BGE Small v1.5 (Recomendado)
+  cognificacion_config:
+    chunk_size: 1000
+    chunk_overlap: 150
+  recuperacion_config:
+    score_threshold: 0.85
+    graph_depth: 3
+    hybrid_weight_vector: 0.6
+    hybrid_weight_graph: 0.4

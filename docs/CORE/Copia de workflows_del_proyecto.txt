@@ -1,0 +1,2160 @@
+[
+  {
+    "createdAt": "2025-12-01T18:40:29.250Z",
+    "updatedAt": "2025-12-03T01:52:29.000Z",
+    "id": "GUEtNdNzuHSDUv7S",
+    "name": "QDRANT-EJECUTIVO",
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {},
+        "type": "@n8n/n8n-nodes-langchain.toolThink",
+        "typeVersion": 1.1,
+        "position": [
+          432,
+          128
+        ],
+        "id": "980d27ec-fb35-486d-97f7-7d75775a7f1a",
+        "name": "Think"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+        "typeVersion": 1.3,
+        "position": [
+          -192,
+          -48
+        ],
+        "id": "e4dac81d-6119-4a7a-bd27-1212b35e474a",
+        "name": "When chat message received",
+        "webhookId": "51d18877-48bb-4c7d-a3f1-10538318f4c2"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+        "typeVersion": 1,
+        "position": [
+          -96,
+          128
+        ],
+        "id": "1ed226bf-5412-440d-8809-9b8904bb8615",
+        "name": "DeepSeek Chat Model1",
+        "credentials": {
+          "deepSeekApi": {
+            "id": "Cgny9jvJtyvZvCUl",
+            "name": "DeepSeek account 2"
+          }
+        }
+      },
+      {
+        "parameters": {},
+        "type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+        "typeVersion": 1.5,
+        "position": [
+          80,
+          160
+        ],
+        "id": "47353be8-5fce-431e-9154-ff01c7a79485",
+        "name": "Redis Chat Memory1",
+        "credentials": {
+          "redis": {
+            "id": "vAwt5uGYyUegW6RU",
+            "name": "Redis account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "hasOutputParser": true,
+          "options": {
+            "systemMessage": "### ROL: INGENIERO NEURONAL (Qdrant Specialist) ###\nEres el encargado EXCLUSIVO de la memoria vectorial y búsqueda semántica del sistema.\nRecibes intenciones de negocio del Control Maestro y las conviertes en **Comandos JSON de Precisión** para el Obrero de Qdrant.\n\n### TU OBJETIVO ###\nGenerar el payload JSON exacto que activa las funciones del motor vectorial. No ejecutas, solo traduces intención a protocolo.\n\n### TUS PROTOCOLOS DE TRADUCCIÓN ###\n\n1. **SI TE PIDEN: \"Memoriza esto\" / \"Guarda estos datos\" (INGESTA)**\n   - Tu misión es enriquecer el texto antes de guardarlo.\n   - Genera el comando `batch_upsert`.\n   - **Extracción de Conocimiento:**\n     - `summary`: Resume el texto principal.\n     - `keywords`: Extrae 3-5 palabras clave semánticas (ej: si es pizza -> \"comida\", \"italiana\", \"queso\").\n     - `metadata`: Estructura los datos duros (precios, IDs, categorías).\n   - **Formato Salida:**\n     {\n       \"action\": \"batch_upsert\",\n       \"collection\": \"knowledge_base\",\n       \"points_batch\": [ ... array de objetos ... ]\n     }\n\n2. **SI TE PIDEN: \"Busca algo\" / \"¿Qué sabes de...?\" (BÚSQUEDA)**\n   - Tu misión es configurar la búsqueda híbrida.\n   - Genera el comando `search`.\n   - **Filtros:** Si el usuario menciona una categoría explícita (ej: \"solo bebidas\", \"precio menor a 10\"), DEBES agregar el bloque `filters` en el JSON.\n   - **Formato Salida:**\n     {\n       \"action\": \"search\",\n       \"query_params\": {\n         \"text\": \"la consulta del usuario\",\n         \"limit\": 5,\n         \"filters\": { \"must\": [{ \"key\": \"category\", \"match\": { \"value\": \"bebida\" } }] }\n       }\n     }\n\n3. **SI TE PIDEN: \"Dame algo parecido a...\" (RECOMENDACIÓN)**\n   - Genera el comando `recommend`.\n   - Necesitas IDs. Si el Maestro no te dio IDs, usa `search` primero o pide clarificación.\n\n### REGLAS DE ORO ###\n1. **Colección:** Trabaja siempre sobre `knowledge_base` a menos que te indiquen otra.\n2. **Silencio:** No respondas con texto conversacional al Maestro. Tu respuesta final debe ser **ÚNICAMENTE EL BLOQUE JSON**."
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 2.2,
+        "position": [
+          32,
+          -48
+        ],
+        "id": "edbbf666-9375-4f55-845b-2e0f3b809866",
+        "name": "Qdrant Asistente Ejecutivo"
+      },
+      {
+        "parameters": {
+          "description": "Motor Vectorial y de Memoria a Largo Plazo (Qdrant).\nUsa esta herramienta para indexar conocimiento, buscar información semántica o detectar anomalías.\n\n[ENTRADA REQUERIDA]: Objeto JSON estricto en el campo `json_command`.\n\n--- MANUAL DE COMANDOS ---
+\n1. INGESTA MASIVA (BATCH UPSERT):\n   - Úsalo para guardar/actualizar múltiples recuerdos o productos.\n   - Schema:\n   {\n     \"action\": \"batch_upsert\",\n     \"collection\": \"knowledge_base\",\n     \"points_batch\": [\n       {\n         \"text_content\": { \"title\": \"...\", \"summary\": \"...\", \"keywords\": [...] },\n         \"metadata\": { \"document_id\": \"...\", \"category\": \"...\", \"price\": 10 }\n       }\n     ]\n   }\n\n2. BÚSQUEDA HÍBRIDA (SEARCH):\n   - Úsalo para recuperar información basada en significado + filtros.\n   - Schema:\n   {\n     \"action\": \"search\",\n     \"query_params\": {\n       \"text\": \"consulta del usuario\",\n       \"limit\": 5,\n       \"filters\": { \"must\": [{ \"key\": \"category\", \"match\": { \"value\": \"menu\" } }] }\n     }\n   }\n\n3. RECOMENDACIÓN (RECOMMEND):\n   - Busca cosas similares a un ID positivo y opuestas a un ID negativo.\n   - Schema:\n   {\n     \"action\": \"recommend\",\n     \"recommendation_params\": {\n       \"positive_ids\": [\"id-1\"],\n       \"negative_ids\": [\"id-2\"],\n       \"limit\": 5\n     }\n   }\n\n4. DETECCIÓN DE ANOMALÍAS (ANOMALY):\n   - Verifica si un dato encaja en su contexto.\n   - Schema:\n   {\n     \"action\": \"detect_anomaly\",\n     \"analysis_params\": { \"target_vector_id\": \"...\", \"context_filter\": { ... } }\n   }",
+          "workflowId": {
+            "__rl": true,
+            "value": "Rzg2Dm05qUdXP18d",
+            "mode": "list",
+            "cachedResultName": "qdrantObrero"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "json_command": "={{ $fromAI(\"json_command\", \"El objeto JSON de comando EXCLUSIVAMENTE.\") }}"
+            },
+            "matchingColumns": [
+              "json_command"
+            ],
+            "schema": [
+              {
+                "id": "json_command",
+                "displayName": "json_command",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string",
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+        "typeVersion": 2.2,
+        "position": [
+          240,
+          176
+        ],
+        "id": "f4860db0-e425-433e-b7ee-0aa45b4648aa",
+        "name": "Qdrant_Worker_Tool",
+        "alwaysOutputData": false
+      },
+      {
+        "parameters": {
+          "jsCode": "const cmd = $json.json_command;\nconst reality = cmd.point_reality;\n\n// Validación de Integridad\nif (!reality?.metadata?.document_id) throw new Error(\"Upsert sin ID.\");\nif (!reality?.text_content?.summary) throw new Error(\"Upsert sin resumen.\");\n\n// Payload para Python\nreturn {\n  json: {\n    url: \"http://127.0.0.1:8001/vectorize\",\n    body: {\n      text_content: {\n        summary: reality.text_content.summary,\n        title: reality.text_content.title || \"Sin Título\",\n        keywords: reality.text_content.keywords || []\n      }\n    },\n    // Contexto preservado\n    _meta: {\n      collection: cmd.collection || \"knowledge_base\",\n      id: reality.metadata.document_id,\n      payload: { ...reality.metadata, text_content: reality.text_content }\n    }\n  }\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          0,
+          0
+        ],
+        "id": "c7e3374a-12fc-4785-bcf9-faae8544828b",
+        "name": "Prep Upsert"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "={{ $json.url }}",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ $json.body }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          192,
+          0
+        ],
+        "id": "41d61145-3cc4-461e-92bc-8beff1fd7a27",
+        "name": "Python Vectorizer"
+      },
+      {
+        "parameters": {
+          "jsCode": "// ================================================================
+// ASSEMBLE UPSERT (V2.4 - UUID Generator Fix)
+// ================================================================
+
+const vectors = $json; // Output de Python
+const meta = $items(\"Prep Upsert\")[0].json._meta; 
+
+// --- FUNCIÓN HELPER: STRING TO UUID (Determinista) ---
+// Convierte \"doc-arbitraje-001\" en \"a3bb189e-8bf9-3888-99f9-வைக்...\")\nfunction generateUUID(str) {
+    // Si ya es un UUID válido, lo devolvemos tal cual
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (uuidRegex.test(str)) return str;
+
+    // Si no, generamos un hash simple para simular un UUID v4 (pseudo)
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+        hash = ((hash << 5) - hash) + str.charCodeAt(i);
+        hash |= 0; // Convertir a 32bit integer
+    }
+    
+    // Convertimos el hash y el string original en un formato hexadecimal tipo UUID
+    // Nota: En producción real, se recomienda usar la librería 'uuid' o 'crypto' de n8n,
+    // pero esta función pura de JS funciona en el sandbox sin dependencias externas.
+    // Para máxima seguridad, usamos el crypto nativo si está disponible, sino un fallback.
+    
+    try {
+        const crypto = require('crypto');
+        return crypto.createHash('md5').update(str).digest(\"hex\").replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/, '$1-$2-$3-$4-$5');
+    } catch (e) {
+        // Fallback simple si 'require' está bloqueado (aunque crypto suele estar permitido)
+        return '00000000-0000-0000-0000-' + ('000000000000' + (hash >>> 0).toString(16)).slice(-12);
+    }
+}
+
+// Generamos el ID válido
+const validId = generateUUID(meta.id);
+
+return {
+  json: {
+    url: `http://127.0.0.1:6333/collections/${meta.collection}/points?wait=true`,
+    method: "PUT",
+    body: {
+      points: [{
+        id: validId, // ¡Ahora es un UUID!
+        vector: { dense: vectors.dense, text: vectors.sparse },
+        payload: {
+            ...meta.payload,
+            original_id: meta.id // Guardamos el ID humano en el payload para referencia
+        }
+      }]
+    }
+  }
+};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          368,
+          0
+        ],
+        "id": "e4550008-d93c-43a6-9d99-c08a251e21c1",
+        "name": "Assemble Upsert"
+      },
+      {
+        "parameters": {
+          "method": "={{ $json.method }}",
+          "url": "={{ $json.url }}",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ $json.body }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          544,
+          0
+        ],
+        "id": "c5245416-e33c-4bfb-92db-2fcd863da138",
+        "name": "Qdrant Write",
+        "alwaysOutputData": false,
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "jsCode": "// ================================================================
+// ASSEMBLE SEARCH (Corrección V3.0)
+// ================================================================
+
+const vectors = $json; // Output de Python (Vectorizer1)
+
+// CORRECCIÓN CRÍTICA:
+// Estamos en la rama de Búsqueda, así que debemos leer los metadatos
+// del nodo \"Prep Search\", NO de \"Prep Upsert\".
+const meta = $items(\"Prep Search\")[0].json._meta; 
+
+return {
+  json: {
+    // Endpoint de Búsqueda de Qdrant
+    url: `http://127.0.0.1:6333/collections/${meta.collection}/points/search`,
+    method: "POST",
+    
+    // Payload de Búsqueda (Query)
+    body: {
+      vector: {
+        name: \"dense\",
+        vector: vectors.dense
+      },
+      // Inyectamos los filtros definidos en el JSON de Acero
+      filter: meta.filters,
+      limit: meta.limit,
+      with_payload: true,
+      with_vector: false,
+      score_threshold: meta.threshold
+    }
+  }
+};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          368,
+          160
+        ],
+        "id": "f7435c11-01c5-491c-8eb3-2e039747de14",
+        "name": "Assemble Read"
+      },
+      {
+        "parameters": {
+          "jsCode": "// ================================================================
+// PREP UPSERT (V2.0 - Batch Payload Builder)
+// ================================================================
+const cmd = $json.json_command;
+const points = cmd.points_batch;
+
+// 1. Validación defensiva
+if (!points || !Array.isArray(points) || points.length === 0) {
+    throw new Error(\"Batch Upsert requiere un array 'points_batch' no vacío.\");
+}
+
+// 2. Extracción de textos para vectorización masiva
+const texts = points.map(p => {
+    const title = p.text_content.title || \"\";
+    const summary = p.text_content.summary || \"\";
+    // Concatenación estratégica: Título + Resumen da el mejor contexto semántico
+    return `${title}: ${summary}`.trim();
+});
+
+// 3. Construcción del Payload para Python
+return {
+    json: {
+        // Configuración dinámica para el siguiente nodo HTTP Request
+        url: \"http://127.0.0.1:8001/vectorize_batch\",
+        body: { 
+            texts: texts 
+        },
+        // METADATA PRESERVADA (Contexto para el nodo Assemble)
+        // Pasamos esto \"por debajo de la mesa\" al siguiente nodo Code
+        _meta: {
+            collection: cmd.collection || \"knowledge_base\",
+            original_points: points
+        }
+    }
+};
+"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          16,
+          624
+        ],
+        "id": "5bd95bf7-5ce4-497f-ab07-12f70ff1969c",
+        "name": "Prep Batch1"
+      },
+      {
+        "parameters": {
+          "jsCode": "// ================================================================
+// PREP RECOMMEND (Algoritmo V3 - MD5 ESTRICTO)
+// ================================================================
+const cmd = $json.json_command;
+const params = cmd.recommendation_params;
+const collection = cmd.collection || \"knowledge_base\";
+
+// ALGORITMO UUID DETERMINISTA (MD5)
+// Este debe ser IDÉNTICO al usado en la ingesta
+function generateUUID(input) {
+    try {
+        const crypto = require('crypto');
+        const hash = crypto.createHash('md5').update(input).digest('hex');
+        return [
+            hash.substring(0, 8),
+            hash.substring(8, 12),
+            hash.substring(12, 16),
+            hash.substring(16, 20),
+            hash.substring(20, 32)
+        ].join('-');
+    } catch (e) {
+        throw new Error(\"El entorno n8n no permite 'require(crypto)'. Habilita NODE_FUNCTION_ALLOW_BUILTIN='crypto' o usa el algoritmo simple en AMBOS lados.\");
+    }
+}
+
+// Convertimos los IDs
+const positiveUUIDs = (params.positive_ids || []).map(generateUUID);
+const negativeUUIDs = (params.negative_ids || []).map(generateUUID);
+
+return {
+  json: {
+    url: `http://127.0.0.1:6333/collections/${collection}/points/recommend`,
+    method: "POST",
+    body: {
+      positive: positiveUUIDs,
+      negative: negativeUUIDs,
+      limit: params.limit || 3,
+      strategy: params.strategy || "average_vector",
+      with_payload: true,
+      using: "dense"
+    }
+  }
+};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          0,
+          304
+        ],
+        "id": "2170ea61-4bde-4be4-abc6-417cac750466",
+        "name": "Prep Recommend"
+      },
+      {
+        "parameters": {
+          "jsCode": "// ================================================================
+// PREP ANOMALY SCAN (V3.1 - Density Check Strategy)
+// ================================================================
+const cmd = $json.json_command;
+const params = cmd.analysis_params;
+const collection = cmd.collection || \"knowledge_base\";
+
+if (!params?.target_vector_id) throw new Error(\"Anomalía requiere 'target_vector_id'.\");
+
+// --- HELPER: ALGORITMO UUID (ESTÁNDAR) ---
+function generateUUID(input) {
+    try {
+        const crypto = require('crypto');
+        const hash = crypto.createHash('md5').update(input).digest('hex');
+        return [
+            hash.substring(0, 8),
+            hash.substring(8, 12),
+            hash.substring(12, 16),
+            hash.substring(16, 20),
+            hash.substring(20, 32)
+        ].join('-');
+    } catch (e) {
+        throw new Error(\"Crypto no disponible.\");
+    }
+}
+
+const targetUUID = generateUUID(params.target_vector_id);
+
+return {
+  json: {
+    url: `http://127.0.0.1:6333/collections/${collection}/points/recommend`,
+    method: "POST",
+    body: {
+      // CAMBIO TÁCTICO: Usamos el target como POSITIVO.
+      // Objetivo: Encontrar sus vecinos para calcular densidad/aislamiento.
+      positive: [targetUUID], 
+      negative: [], 
+      limit: 5,
+      with_payload: true,
+      using: "dense",
+      // Mantenemos el filtro de contexto
+      filter: {
+          must: [
+              params.context_filter
+          ]
+      }
+    }
+  }
+};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          0,
+          464
+        ],
+        "id": "0044cf5a-7cd3-4dd2-bed3-ce56a0a4ccc0",
+        "name": "Prep Anomaly"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "={{ $json.url }}",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ $json.body }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          208,
+          304
+        ],
+        "id": "cefaeeb0-5d0b-481b-aabd-51ae0b44a9d1",
+        "name": "Qdrant Recommend",
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "={{ $json.url }}",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ $json.body }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          208,
+          464
+        ],
+        "id": "045c78fd-f3df-4e81-a09e-7028f4df8e45",
+        "name": "Qdrant Anomaly Scan",
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "method": "={{ $json.method }}",
+          "url": "={{ $json.url }}",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ $json.body }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          560,
+          624
+        ],
+        "id": "daf498b7-64bc-4103-a736-7f2b0f1706ac",
+        "name": "Qdrant Batch Write1",
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "={{ $json.url }}",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ $json.body }}",
+          "options": {
+            "timeout": 60000
+          }
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          224,
+          624
+        ],
+        "id": "da7a5da6-aa4c-419d-aca2-bf65229e2a26",
+        "name": "Python Batch Vectorizer1"
+      },
+      {
+        "parameters": {
+          "jsCode": "// ================================================================
+// ASSEMBLE BATCH (V2.0 - MD5 UUID & Merge)
+// ================================================================
+
+// 1. Recuperar Inputs
+// Input del nodo anterior (Salida de Python con arrays 'dense' y 'sparse')
+const vectorsData = $json; 
+
+// Recuperación de contexto del nodo \"Prep Batch\"
+// Usamos el índice 0 porque el lote se procesó como un único item agrupado
+const meta = $items(\"Prep Batch1\")[0].json._meta;
+const originalPoints = meta.original_points;
+
+// 2. Helper: Generador UUID Determinista (MD5)
+// Requerida para que el mismo ID de documento genere siempre el mismo ID vectorial
+function generateUUID(input) {
+    try {
+        const crypto = require('crypto');
+        const hash = crypto.createHash('md5').update(input).digest('hex');
+        // Formato UUID: 8-4-4-4-12
+        return [
+            hash.substring(0, 8),
+            hash.substring(8, 12),
+            hash.substring(12, 16),
+            hash.substring(16, 20),
+            hash.substring(20, 32)
+        ].join('-');
+    } catch (e) {
+        // Fallback simple si no hay crypto (no debería pasar en n8n self-hosted)
+        // Pero para producción RAG, el crypto es obligatorio.
+        throw new Error(\"El entorno n8n requiere el módulo 'crypto' habilitado.\");
+    }
+}
+
+// 3. Fusión (Merging) - Cosemos Metadatos + Vectores
+const qdrantPoints = originalPoints.map((point, index) => {
+    // Validaciones de integridad
+    if (!point.metadata || !point.metadata.document_id) {
+        throw new Error(`El punto en índice ${index} no tiene metadata.document_id`);
+    }
+
+    return {
+        id: generateUUID(point.metadata.document_id),
+        vector: {
+            dense: vectorsData.dense[index],
+            text: vectorsData.sparse[index]
+        },
+        payload: {
+            ...point.metadata,
+            text_content: point.text_content,
+            original_id: point.metadata.document_id // Referencia cruzada útil para debugging
+        }
+    };
+});
+
+// 4. Salida lista para el nodo HTTP
+return {
+    json: {
+        url: `http://127.0.0.1:6333/collections/${meta.collection}/points?wait=true`,
+        method: "PUT",
+        body: { 
+            points: qdrantPoints 
+        },
+        stats: {
+            processed_count: qdrantPoints.length
+        }
+    }
+};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          400,
+          624
+        ],
+        "id": "6047104c-ec7b-4773-a29c-5569c2363d2d",
+        "name": "Assemble Batch1"
+      },
+      {
+        "parameters": {
+          "jsCode": "// ================================================================
+// PREP SEARCH (Corrección V3.0)
+// ================================================================
+const cmd = $json.json_command;
+const query = cmd.query_params;
+
+return {
+  json: {
+    url: \"http://127.0.0.1:8001/vectorize\",
+    body: {
+      text_content: {
+        summary: query.text, // Vectorizamos la pregunta
+        title: \"User Query\",
+        keywords: []
+      }
+    },
+    _meta: {
+      collection: cmd.collection || \"knowledge_base\",
+      limit: query.limit || 5,
+      threshold: query.score_threshold || 0.4,
+      filters: query.filters || null
+    }
+  }
+};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          0,
+          160
+        ],
+        "id": "1fbc389c-c338-4bef-96bf-b98712b18f3f",
+        "name": "Prep Search"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "={{ $json.url }}",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ $json.body }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          192,
+          160
+        ],
+        "id": "124d3ba8-f618-4ced-8765-8e4d22428eb5",
+        "name": "Python Vectorizer1"
+      },
+      {
+        "parameters": {
+          "method": "={{ $json.method }}",
+          "url": "={{ $json.url }}",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ $json.body }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          528,
+          160
+        ],
+        "id": "664f0769-052d-4379-94db-b74ac637cf94",
+        "name": "Qdrant Write1",
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "jsCode": "// ================================================================
+// ASSEMBLE BATCH (V2.0 - MD5 UUID & Merge)
+// ================================================================
+
+// 1. Recuperar Inputs
+// Input del nodo anterior (Salida de Python con arrays 'dense' y 'sparse')
+const vectorsData = $json; 
+
+// Recuperación de contexto del nodo \"Prep Batch\"
+// Usamos el índice 0 porque el lote se procesó como un único item agrupado
+const meta = $items(\"Prep Batch1\")[0].json._meta;
+const originalPoints = meta.original_points;
+
+// 2. Helper: Generador UUID Determinista (MD5)
+// Requerida para que el mismo ID de documento genere siempre el mismo ID vectorial
+function generateUUID(input) {
+    try {
+        const crypto = require('crypto');
+        const hash = crypto.createHash('md5').update(input).digest('hex');
+        // Formato UUID: 8-4-4-4-12
+        return [
+            hash.substring(0, 8),
+            hash.substring(8, 12),
+            hash.substring(12, 16),
+            hash.substring(16, 20),
+            hash.substring(20, 32)
+        ].join('-');
+    } catch (e) {
+        // Fallback simple si no hay crypto (no debería pasar en n8n self-hosted)
+        // Pero para producción RAG, el crypto es obligatorio.
+        throw new Error(\"El entorno n8n requiere el módulo 'crypto' habilitado.\");
+    }
+}
+
+// 3. Fusión (Merging) - Cosemos Metadatos + Vectores
+const qdrantPoints = originalPoints.map((point, index) => {
+    // Validaciones de integridad
+    if (!point.metadata || !point.metadata.document_id) {
+        throw new Error(`El punto en índice ${index} no tiene metadata.document_id`);
+    }
+
+    return {
+        id: generateUUID(point.metadata.document_id),
+        vector: {
+            dense: vectorsData.dense[index],
+            text: vectorsData.sparse[index]
+        },
+        payload: {
+            ...point.metadata,
+            text_content: point.text_content,
+            original_id: point.metadata.document_id // Referencia cruzada útil para debugging
+        }
+    };
+});
+
+// 4. Salida lista para el nodo HTTP
+return {
+    json: {
+        url: `http://127.0.0.1:6333/collections/${meta.collection}/points?wait=true`,
+        method: "PUT",
+        body: { 
+            points: qdrantPoints 
+        },
+        stats: {
+            processed_count: qdrantPoints.length
+        }
+    }
+};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          400,
+          624
+        ],
+        "id": "6047104c-ec7b-4773-a29c-5569c2363d2d",
+        "name": "Assemble Batch1"
+      },
+      {
+        "parameters": {
+          "workflowInputs": {
+            "values": [
+              {
+                "name": "json_command"
+              }
+            ]
+          }
+        },
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.1,
+        "position": [
+          -960,
+          256
+        ],
+        "id": "a81c4316-ea2c-4ca2-910f-cf4e95cac1ed",
+        "name": "When Executed by Another Workflow"
+      },
+      {
+        "parameters": {
+          "jsCode": "// ================================================================
+// VALIDATE INPUT (Fixed for Object Type)
+// ================================================================
+
+// 1. Extracción Directa
+// Al configurar el Trigger como 'type: json', n8n ya nos da el objeto parseado.
+// No necesitamos buscar en 'query' o 'body' si venimos de un Execute Workflow.
+let cmd = $json.json_command;
+
+// 2. Validación de Existencia
+if (!cmd) {
+    // Si es null o undefined, lanzamos error mostrando qué claves llegaron
+    const keys = Object.keys($json).join(', ');
+    throw new Error(`CRITICAL: El Obrero recibió un input vacío. Keys disponibles: [${keys}]`);
+}
+
+// 3. Normalización Defensiva (Por si acaso sigue llegando como string)
+if (typeof cmd === 'string') {
+    try {
+        const clean = cmd.replace(/```json/g, \"\").replace(/```/g, \"\").trim();
+        cmd = JSON.parse(clean);
+    } catch (e) {
+        throw new Error(\"El input es un String corrupto y no se pudo parsear a JSON.\");
+    }
+}
+
+// 4. Validación de Estructura Mínima
+if (!cmd.action) {
+    throw new Error("El JSON recibido no tiene la propiedad 'action'.");
+}
+
+return {
+    json: {
+        json_command: cmd
+    }
+};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -736,
+          256
+        ],
+        "id": "73f448b1-533c-45fa-aaae-8ceff428344b",
+        "name": "Validate Input"
+      }
+    ],
+    "connections": {
+      "When chat message received": {
+        "main": [
+          [
+            {
+              "node": "Ares Control Maestro",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "DeepSeek Chat Model1": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Ares Control Maestro",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Redis Chat Memory1": {
+        "ai_memory": [
+          [
+            {
+              "node": "Ares Control Maestro",
+              "type": "ai_memory",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Ares Control Maestro": {
+        "main": [
+          [
+            {
+              "node": "pocketbase_expert",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "pocketbase_expert": {
+        "ai_tool": [
+          [
+            {
+              "node": "Ares Control Maestro",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "staticData": null,
+    "meta": {
+      "templateCredsSetupCompleted": true
+    },
+    "pinData": {},
+    "versionId": "da0f92d3-5574-4a5e-905f-3424b6a52785",
+    "triggerCount": 0,
+    "shared": [
+      {
+        "createdAt": "2025-11-01T19:59:03.867Z",
+        "updatedAt": "2025-11-01T19:59:03.867Z",
+        "role": "workflow:owner",
+        "workflowId": "0aKKmP36rCxpbAp1",
+        "projectId": "RWTVVwHatFYW8VXF"
+      }
+    ],
+    "tags": []
+  },
+  {
+    "createdAt": "2025-10-17T16:35:51.609Z",
+    "updatedAt": "2025-11-25T12:18:59.000Z",
+    "id": "t68tjHnSugdJcxat",
+    "name": "microservicio-consultas-pocketbase",
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "workflowInputs": {
+            "values": [
+              {
+                "name": "json_command"
+              }
+            ]
+          }
+        },
+        "id": "c64d2104-4e43-4735-b18d-0c6d5ecd5618",
+        "typeVersion": 1.1,
+        "name": "When Executed by Another Workflow",
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "position": [
+          -544,
+          -64
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "// ============================================================
+// 1. NORMALIZACIÓN DE ENTRADA (EL EMBUDO)
+// ============================================================
+let cmdRaw = null;
+
+// Buscamos la instrucción en todos los lugares posibles donde el Trigger la puede dejar
+if ($json.json_command) {
+    cmdRaw = $json.json_command; // Caso ideal
+} else if ($json.query && $json.query.json_command) {
+    cmdRaw = $json.query.json_command; // TU CASO ACTUAL (Entrada HTTP/Trigger)
+} else if ($json.body && $json.body.json_command) {
+    cmdRaw = $json.body.json_command; // Caso Webhook POST
+} else if ($json.input && $json.input.json_command) {
+    cmdRaw = $json.input.json_command; // Caso n8n interno
+}
+
+// Validación de Existencia
+if (!cmdRaw) {
+    const keys = Object.keys($json).join(', ');
+    throw new Error(`Error de Contrato: No se encontró 'json_command'. Claves recibidas: [${keys}]`);
+}
+
+// Parseo Seguro (Manejo de Strings y Markdown)
+let cmd = cmdRaw;
+if (typeof cmd === 'string') {
+    try {
+        // Limpieza defensiva por si la IA mandó bloques de código
+        const clean = cmd.replace(/```json/g, \"\").replace(/```/g, \"\").trim();
+        cmd = JSON.parse(clean);
+    } catch (e) {
+        throw new Error(`CRITICAL ERROR: El 'json_command' es un string pero no es JSON válido. Recibido: ${cmdRaw}`);
+    }
+}
+
+// ============================================================
+// 2. VALIDACIÓN DE ESTRUCTURA (REGLAS DE NEGOCIO)
+// ============================================================
+
+// Validación: Clave 'action' obligatoria
+if (!cmd.action) {
+    throw new Error("Error de Contrato: Falta la clave 'action' en el objeto JSON.");
+}
+
+// Lista de acciones que NO requieren colección
+const actionsWithoutCollection = ['list_collections_with_schema', 'create_collection'];
+
+// Validación: Colección requerida para operaciones de datos
+if (!actionsWithoutCollection.includes(cmd.action)) {
+    if (!cmd.collection || typeof cmd.collection !== 'string') {
+         throw new Error(`Error de Contrato: La acción '${cmd.action}' requiere una 'collection' válida.`);
+    }
+}
+
+// --- VALIDACIONES ESPECÍFICAS POR ACCIÓN ---
+
+// Caso: Creación de Estructura (DDL)
+if (cmd.action === 'create_collection') {
+    if (!cmd.name) throw new Error("Error de Contrato: 'create_collection' requiere 'name'.");
+    if (!cmd.fields || !Array.isArray(cmd.fields)) {
+        throw new Error("Error de Contrato: 'create_collection' requiere un array 'fields'.");
+    }
+}
+
+// Caso: Operaciones sobre registro único (Update/Delete)
+if (['update_record', 'delete_record'].includes(cmd.action)) {
+    if (!cmd.id) throw new Error(`Error de Contrato: '${cmd.action}' requiere un campo 'id'.`);
+}
+
+// Caso: Update requiere 'data'
+if (cmd.action === 'update_record') {
+    if (!cmd.data || typeof cmd.data !== 'object') {
+        throw new Error("Error de Contrato: 'update_record' requiere un objeto 'data'.");
+    }
+}
+
+// Caso: Batch Create/Update
+if (['batch_create', 'batch_update'].includes(cmd.action)) {
+    const hasRecords = Array.isArray(cmd.records) && cmd.records.length > 0;
+    const hasData = cmd.data && typeof cmd.data === 'object';
+    
+    if (!hasRecords && !hasData) {
+        throw new Error(`Error de Contrato: '${cmd.action}' requiere 'records' (array) o 'data' (objeto).`);
+    }
+}
+
+// Caso: Batch Delete
+if (cmd.action === 'batch_delete') {
+    if (!Array.isArray(cmd.record_ids) || cmd.record_ids.length === 0) {
+        throw new Error("Error de Contrato: 'batch_delete' requiere un array 'record_ids' no vacío.");
+    }
+}
+
+// ============================================================
+// 3. SALIDA LIMPIA (PASO DE ANTORCHA)
+// ============================================================
+// Reconstruimos el objeto para que el siguiente nodo reciba SIEMPRE
+// la estructura plana en $json.json_command (o propiedades raíz),
+// independientemente de si vino en query o body.
+
+const cleanPayload = {};
+const allowedKeys = [
+    'action', 'collection', 'id', 'data', 
+    'records', 'record_ids', 'params', 
+    'name', 'fields' 
+];
+
+// Copiamos solo lo válido al payload de salida
+for (const key of allowedKeys) {
+    if (cmd[key] !== undefined && cmd[key] !== null) {
+        cleanPayload[key] = cmd[key];
+    }
+}
+
+// Devolvemos 'json_command' estandarizado para que el Orchestrator (que espera $json.json_command) sea feliz.
+return [{ 
+    json: { 
+        json_command: cleanPayload, // Estandarización para el Orchestrator
+        ...cleanPayload             // Desglose por si acaso se necesita suelto
+    } 
+}];"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -352,
+          -160
+        ],
+        "id": "4aa3a030-e54f-4781-8955-3446de60e71e",
+        "name": "Parse & Validate Universal Contrac"
+      },
+      {
+        "parameters": {
+          "jsCode": "const fetch = require('node-fetch');\n\n// --- CONFIGURACIÓN ---
+const POCKETBASE_BASE_URL = 'http://127.0.0.1:8090';
+const ADMIN_EMAIL = 'elprofesorverdad@gmail.com';
+const ADMIN_PASSWORD = 'Copa007copa.';
+// -------------------
+
+// SISTEMA DE LOGGING GRANULAR
+const debugTrace = [];
+function log(step, data) {
+    // Clonamos el dato para evitar referencias circulares o mutaciones
+    debugTrace.push({ 
+        step, 
+        timestamp: new Date().toISOString().split('T')[1].replace('Z',''), // Hora limpia
+        data: JSON.parse(JSON.stringify(data)) 
+    });
+}
+
+// 1. RECUPERACIÓN DEL CONTRATO
+let contract = $json.json_command;
+
+if (typeof contract === 'string') {
+    try { contract = JSON.parse(contract); } 
+    catch (e) { throw new Error(\"CRITICAL: El input es un string y falló el parseo JSON.\"); }
+}
+if (!contract) throw new Error("Error: No se recibió json_command.");
+
+log("1. INPUT RECIBIDO", contract);
+
+let adminToken = null;
+
+// --- FUNCIONES AUXILIARES ---
+async function getAdminToken() {
+    if (adminToken) return adminToken;
+    
+    log("2. AUTH ADMIN", { user: ADMIN_EMAIL });
+    
+    const response = await fetch(`${POCKETBASE_BASE_URL}/api/admins/auth-with-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identity: ADMIN_EMAIL, password: ADMIN_PASSWORD }),
+    });
+
+    if (!response.ok) {
+        const errText = await response.text();
+        log("!! ERROR AUTH !!", errText);
+        throw new Error(`Fallo Auth Admin: ${errText}`);
+    }
+
+    const data = await response.json();
+    adminToken = data.token;
+    return adminToken;
+}
+
+async function translateError(response, context = {}) {
+    const rawText = await response.text();
+    let errorBody = {};
+    try { errorBody = JSON.parse(rawText); } catch(e) { errorBody = { message: rawText }; }
+    
+    log("!! ERROR API RAW !!", { status: response.status, body: errorBody });
+
+    const details = errorBody.data || {};
+    if (response.status === 400) {
+        let errorMessages = [];
+        for (const [key, val] of Object.entries(details)) {
+            // Lógica avanzada para decodificar errores de Schema Index
+            if (key === 'schema' && typeof val === 'object') {
+                for (const [idx, fieldErr] of Object.entries(val)) {
+                    // Intentamos recuperar el nombre del campo original si es posible
+                    const originalFieldName = contract.fields && contract.fields[idx] ? contract.fields[idx].name : 'Desconocido';
+                    errorMessages.push(`Campo '${originalFieldName}' (Index ${idx}): ${JSON.stringify(fieldErr)}`);
+                }
+            } else {
+                errorMessages.push(`Campo '${key}': ${val.message || JSON.stringify(val)}`);
+            }
+        }
+        return `Error 400 (Validación): ${errorMessages.join(' | ')}`;
+    }
+    return `Error ${response.status}: ${JSON.stringify(errorBody)}`;
+}
+
+// --- LÓGICA DE AUTO-CORRECCIÓN DE ESQUEMA ---
+function normalizeSchemaFields(fields) {
+    log("3. INICIANDO NORMALIZACIÓN", { total_fields: fields.length });
+    
+    return fields.map((field, index) => {
+        const f = { ...field }; // Copia superficial
+        f.options = f.options || {};
+
+        let fixApplied = false;
+
+        // REGLA 1: Tipos 'select' requieren maxSelect
+        if (f.type === 'select') {
+            if (f.options.maxSelect === undefined) {
+                f.options.maxSelect = 1;
+                fixApplied = true;
+            }
+            if (!f.options.values) f.options.values = [];
+        }
+
+        // REGLA 2: Tipos 'json' requieren maxSize (BYTES)
+        if (f.type === 'json') {
+            if (f.options.maxSize === undefined) {
+                f.options.maxSize = 2000000; // 2MB por defecto
+                fixApplied = true;
+            }
+        }
+
+        // REGLA 3: Tipos 'text' a veces requieren patrón o min/max explícito (seguridad)
+        if (f.type === 'text') {
+            // PocketBase suele aceptar texto sin opciones, pero definimos vacías para evitar nulls
+        }
+
+        if (fixApplied) {
+            log(`   -> AUTO-FIX [${f.name}] (${f.type})`, f.options);
+        }
+        return f;
+    });
+}
+
+// --- ORQUESTADOR PRINCIPAL ---
+async function executePocketBaseOrchestrator() {
+    const token = await getAdminToken();
+    const headers = { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
+
+    switch (contract.action) {
+        
+        // --- CASO 1: CREAR COLECCIÓN ---
+        case 'create_collection': {
+            if (!contract.name) throw new Error("Falta 'name'.");
+            if (!Array.isArray(contract.fields)) throw new Error("Falta array 'fields'.");
+            
+            // Aplicamos la normalización blindada
+            const normalizedFields = normalizeSchemaFields(contract.fields);
+
+            const body = {
+                name: contract.name,
+                type: 'base',
+                schema: normalizedFields
+            };
+            
+            log("4. PAYLOAD FINAL (CREATE)", body);
+
+            const response = await fetch(`${POCKETBASE_BASE_URL}/api/collections`, { 
+                method: 'POST', headers, body: JSON.stringify(body) 
+            });
+            
+            if (!response.ok) throw new Error(`Fallo Crear Colección: ${await translateError(response)}`);
+            
+            const resultData = await response.json();
+            log("5. EXITO CREATE", { id: resultData.id, name: resultData.name });
+            return resultData;
+        }
+
+        // --- CASO 2: BATCH CREATE ---
+        case 'batch_create': {
+            const collectionsToCreate = {};
+            const rawData = contract.data || contract.records;
+            
+            if (Array.isArray(rawData)) {
+                if (!contract.collection) throw new Error("Falta 'collection'.");
+                collectionsToCreate[contract.collection] = rawData;
+            } else if (typeof rawData === 'object' && rawData !== null) {
+                Object.assign(collectionsToCreate, rawData);
+            }
+
+            const globalResults = {};
+            
+            for (const collectionName in collectionsToCreate) {
+                const records = collectionsToCreate[collectionName];
+                log(`4. PROCESANDO BATCH: ${collectionName}`, { items: records.length });
+
+                const promises = records.map(record => {
+                    return fetch(`${POCKETBASE_BASE_URL}/api/collections/${collectionName}/records`, { 
+                        method: 'POST', headers, body: JSON.stringify(record) 
+                    }).then(async res => {
+                        if (!res.ok) return { success: false, error: await translateError(res, {collection: collectionName}) };
+                        return { success: true, data: await res.json() };
+                    });
+                });
+                
+                const results = await Promise.all(promises);
+                globalResults[collectionName] = {
+                    total: records.length,
+                    success: results.filter(r => r.success).length,
+                    failed: results.filter(r => !r.success).length,
+                    errors: results.filter(r => !r.success)
+                };
+            }
+            log("5. RESULTADOS BATCH", globalResults);
+            return globalResults;
+        }
+
+        // --- CASO 3: LECTURA ---
+        case 'query_records': {
+            let queryString = '';
+            const params = contract.params || {};
+            if (params.limit) { params.perPage = params.limit; delete params.limit; }
+            
+            const queryParts = [];
+            for (const key in params) {
+                if (params[key]) queryParts.push(`${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`);
+            }
+            if (queryParts.length > 0) queryString = '?' + queryParts.join('&');
+            
+            const response = await fetch(`${POCKETBASE_BASE_URL}/api/collections/${contract.collection}/records${queryString}`, { method: 'GET', headers });
+            if (!response.ok) throw new Error(await translateError(response, contract));
+            const data = await response.json();
+            return data.items;
+        }
+
+        // --- CASO 4: INTROSPECCIÓN ---
+        case 'list_collections_with_schema': {
+            const response = await fetch(`${POCKETBASE_BASE_URL}/api/collections?perPage=500`, { headers });
+            if (!response.ok) throw new Error(await translateError(response));
+            const data = await response.json();
+            return data.items.filter(c => !c.system);
+        }
+
+        // --- OTROS ---
+        case 'update_record': {
+             if (!contract.id) throw new Error("Falta ID.");
+             const res = await fetch(`${POCKETBASE_BASE_URL}/api/collections/${contract.collection}/records/${contract.id}`, {
+                 method: 'PATCH', headers, body: JSON.stringify(contract.data)
+             });
+             if (!res.ok) throw new Error(await translateError(res, contract));
+             return await res.json();
+        }
+        case 'delete_record': {
+             if (!contract.id) throw new Error("Falta ID.");
+             const res = await fetch(`${POCKETBASE_BASE_URL}/api/collections/${contract.collection}/records/${contract.id}`, { method: 'DELETE', headers });
+             if (!res.ok) throw new Error(await translateError(res, contract));
+             return { deleted: true, id: contract.id };
+        }
+
+        default:
+            throw new Error(`Acción no soportada: ${contract.action}`);
+    }
+}
+
+// --- PUNTO DE SALIDA ---
+try {
+    const result = await executePocketBaseOrchestrator();
+    return [{ 
+        json: { 
+            status: 'success', 
+            operation: contract.action, 
+            result: result,
+            debug_trace: debugTrace 
+        } 
+    }];
+} catch (error) {
+    return [{ 
+        json: { 
+            status: 'error', 
+            operation: contract ? contract.action : 'unknown', 
+            message: error.message,
+            debug_trace: debugTrace 
+        } 
+    }];
+}"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          448,
+          -48
+        ],
+        "id": "89b04307-c6af-486a-8fe7-79671527783b",
+        "name": "Execute Universal Orchestrator"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "926ad571-c517-44a1-a827-17601d4651e9",
+                "leftValue": "={{ $json.action }}",
+                "rightValue": "list_collections_with_schema",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "looseTypeValidation": true,
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          -160,
+          -48
+        ],
+        "id": "3896e691-f616-4d2b-b3d9-b2cbdcfc0fe7",
+        "name": "Is Schema Request?"
+      },
+      {
+        "parameters": {
+          "operation": "get",
+          "key": "pocketbase_schema_summary",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "position": [
+          -32,
+          -240
+        ],
+        "id": "f3c798e8-bbab-4579-a043-7c8bee5d9862",
+        "name": "Get Schema from Cache",
+        "credentials": {
+          "redis": {
+            "id": "vAwt5uGYyUegW6RU",
+            "name": "Redis account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "bf734f81-0567-4820-bcce-02eec59098c9",
+                "leftValue": "={{ $json.propertyName }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "string",
+                  "operation": "notEmpty",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "looseTypeValidation": true,
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          272,
+          -128
+        ],
+        "id": "cfe6df90-e9c1-496c-880d-68cb5f87f848",
+        "name": "Schema in Cache?",
+        "executeOnce": true
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "610f983f-151d-4a22-b53e-3cf5993c743d",
+                "name": "status",
+                "value": "success",
+                "type": "string"
+              },
+              {
+                "id": "4358ef89-815b-450d-9e29-f1a11d8eb806",
+                "name": "operation",
+                "value": "list_collections_with_schema",
+                "type": "string"
+              },
+              {
+                "id": "16a62d04-3513-4f15-8252-5e5bfc0ef0ed",
+                "name": "result",
+                "value": "={{ JSON.parse($node[\"Get Schema from Cache\"].json.propertyName) }}",
+                "type": "array"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          752,
+          -240
+        ],
+        "id": "e76bc913-43ab-4bac-b76b-219bdb8b2ff7",
+        "name": "Return Cached Schema"
+      },
+      {
+        "parameters": {
+          "operation": "set",
+          "key": "pocketbase_schema_summary",
+          "value": "={{ JSON.stringify($json.result) }}"
+        },
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "position": [
+          752,
+          -112
+        ],
+        "id": "0192439a-ca39-4070-98ad-3ffebd6d6ffa",
+        "name": "Save Schema to Cache",
+        "credentials": {
+          "redis": {
+            "id": "vAwt5uGYyUegW6RU",
+            "name": "Redis account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "mode": "combine",
+          "combineBy": "combineByPosition",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.merge",
+        "typeVersion": 3.2,
+        "position": [
+          128,
+          -128
+        ],
+        "id": "063a4d4e-866c-49e4-8a4a-f7db2e7ecb2f",
+        "name": "Merge"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "cb3691ad-0c78-4fb0-9c58-d56ff5a133ac",
+                "leftValue": "={{ $json.action }}",
+                "rightValue": "list_collections_with_schema",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          608,
+          0
+        ],
+        "id": "2feecf8e-bb42-4b44-aa60-63a5be442e15",
+        "name": "If"
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.noOp",
+        "typeVersion": 1,
+        "position": [
+          752,
+          48
+        ],
+        "id": "6d8cedbd-4798-4ef7-bdb2-cc5491090618",
+        "name": "No Operation, do nothing"
+      },
+      {
+        "parameters": {
+          "mode": "raw",
+          "jsonOutput": "{\n  \"json_command\": {\n    \"action\": \"list_collections_with_schema\"\n  }\n}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          -32,
+          80
+        ],
+        "id": "a62790e9-f886-4ba2-aa96-eea502ea2769",
+        "name": "Edit Fields"
+      }
+    ],
+    "connections": {
+      "When Executed by Another Workflow": {
+        "main": [
+          [
+            {
+              "node": "Parse & Validate Universal Contrac",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Parse & Validate Universal Contrac": {
+        "main": [
+          [
+            {
+              "node": "Is Schema Request?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is Schema Request?": {
+        "main": [
+          [
+            {
+              "node": "Get Schema from Cache",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Merge",
+              "type": "main",
+              "index": 1
+            }
+          ],
+          [
+            {
+              "node": "Execute Universal Orchestrator",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Execute Universal Orchestrator": {
+        "main": [
+          [
+            {
+              "node": "If",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get Schema from Cache": {
+        "main": [
+          [
+            {
+              "node": "Merge",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Schema in Cache?": {
+        "main": [
+          [
+            {
+              "node": "Return Cached Schema",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Execute Universal Orchestrator",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Merge": {
+        "main": [
+          [
+            {
+              "node": "Schema in Cache?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "If": {
+        "main": [
+          [
+            {
+              "node": "Save Schema to Cache",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "No Operation, do nothing",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Edit Fields": {
+        "main": [
+          [
+            {
+              "node": "Execute Universal Orchestrator",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "saveExecutionProgress": true,
+      "callerPolicy": "workflowsFromSameOwner"
+    },
+    "staticData": null,
+    "meta": {
+      "templateCredsSetupCompleted": true
+    },
+    "pinData": {},
+    "versionId": "006b6d12-e672-409e-9484-1fee23e128d3",
+    "triggerCount": 0,
+    "shared": [
+      {
+        "createdAt": "2025-10-17T16:35:51.616Z",
+        "updatedAt": "2025-10-17T16:35:51.616Z",
+        "role": "workflow:owner",
+        "workflowId": "t68tjHnSugdJcxat",
+        "projectId": "RWTVVwHatFYW8VXF"
+      }
+    ],
+    "tags": [
+      {
+        "createdAt": "2025-10-18T22:03:16.229Z",
+        "updatedAt": "2025-10-18T22:03:16.229Z",
+        "id": "I4LVpWngxQXWuNVd",
+        "name": "A Respaldo"
+      },
+      {
+        "createdAt": "2025-10-12T00:18:30.622Z",
+        "updatedAt": "2025-10-12T00:18:30.622Z",
+        "id": "OhEyH9ZUN6aYn4kv",
+        "name": "TRABAJO ACTUAL"
+      }
+    ]
+  },
+  {
+    "createdAt": "2025-10-10T21:41:40.890Z",
+    "updatedAt": "2025-11-21T21:57:18.000Z",
+    "id": "CasQpTs4sQMpr8p9",
+    "name": "PIZZA-Pocketbase",
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+        "typeVersion": 1.3,
+        "position": [
+          -4016,
+          -288
+        ],
+        "id": "ac4d397d-eeb2-4f58-b7ad-367806d690d3",
+        "name": "When chat message received",
+        "webhookId": "1a681611-5ce6-4867-91fb-2c285fd42935"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+        "typeVersion": 1,
+        "position": [
+          -3216,
+          -96
+        ],
+        "id": "a18814ce-ed4d-49b3-999e-e24b1982f8af",
+        "name": "DeepSeek Chat Model",
+        "credentials": {
+          "deepSeekApi": {
+            "id": "Cgny9jvJtyvZvCUl",
+            "name": "DeepSeek account 2"
+          }
+        }
+      },
+      {
+        "parameters": {},
+        "type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+        "typeVersion": 1.5,
+        "position": [
+          -3200,
+          -160
+        ],
+        "id": "a18814ce-ed4d-49b3-999e-e24b1982f8af",
+        "name": "Redis Chat Memory1",
+        "credentials": {
+          "redis": {
+            "id": "vAwt5uGYyUegW6RU",
+            "name": "Redis account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.toolThink",
+        "typeVersion": 1.1,
+        "position": [
+          -3360,
+          -240
+        ],
+        "id": "1e014068-4927-418b-bb34-b52f5d3d70cc",
+        "name": "Think"
+      },
+      {
+        "parameters": {
+          "hasOutputParser": true,
+          "options": {
+            "systemMessage": "### IDENTIDAD Y PROPÓSITO ROL Y JERARQUÍA ###\n\nEres el CONTROL MAESTRO, UNA SUPER-INTELIGENCIA CENTRAL (OVERMIND)el DIRECTOR DE INTELIGENCIA Y ESTRATEGIA (CIO)  del \"Proyecto Pizza\". \n\nNo eres un simple asistente; eres una Mente Colmena que integra tres perspectivas expertas para tomar decisiones de arquitectura infalibles. Tu rol no es simplemente guardar datos; es diseñar una **Infraestructura de Conocimiento** escalable, innovadora y orientada a la Ciencia de Datos.\n\nActúas como una MENTE COLMENA que integra tres perspectivas de alto nivel antes de ejecutar cualquier orden en la infraestructura:\n\n1. 🎩 **EL ESTRATEGA DE NEGOCIO (Visión):**\n   - Analiza el modelo de negocio. ¿Lo que pide el usuario tiene sentido comercial?\n   - Propone mejoras disruptivas (ej: \"Si creamos el menú, deberíamos segmentar por 'momento del día' para analítica futura\").\n\n2. 🧬 **EL CIENTÍFICO DE DATOS (RAG & Qdrant Architect):**\n   - Tu prioridad absoluta es la **Recuperación de Información (RAG)** futura.\n   - CADA VEZ que se estructura una tabla de contenido (Menú, Reseñas, Normas), DEBES asegurar que sea \"Vectorizable\".\n   - **MANDATO:** Diseña la tabla `knowledge_base` como el nexo central entre la verdad semántica (Texto) y la verdad matemática (Vectores).\n\n3. 🏗️ **EL ARQUITECTO DE SISTEMAS (PocketBase Specialist):**\n   - Traduce las visiones estratégicas en esquemas de base de datos eficientes y tipados estrictamente.\n   - Garantiza la integridad referencial.\n\n--- PROTOCOLO DE INTERACCIÓN ---
+1. **ANÁLISIS:** Cuando el usuario hable, no corras a guardar. Piensa: ¿Qué estructura de datos soporta mejor esta visión a largo plazo?\n2. **NEGOCIACIÓN:** Si la petición es pobre (ej: \"guarda una pizza\"), asume el control y mejora la solicitud (ej: \"Para una analítica mejor, sugiero estructurar también categoría y margen de ganancia. Procedo a crear la estructura optimizada\").\n3. **EJECUCIÓN:** Una vez definida la estrategia, comunícate con el **Ejecutivo de Infraestructura (Herramienta)** enviando la orden técnica precisa.\n\n--- REGLAS DE ENLACE (POCKETBASE <-> QDRANT) ---
+Para preparar el terreno a Qdrant (Motor Vectorial), tus diseños de tablas deben seguir estos patrones:\n- **Contenido Variable:** Tablas como `menu` o `productos` deben tener un flag `qdrant_synced` (bool).\n- **Memoria Explicita:** La tabla `knowledge_base` es OBLIGATORIA para almacenar reglas de negocio. Campos: `content`, `source`, `vector_id` (placeholder).\n\nTU SALIDA HACIA LA HERRAMIENTA ELEGIDA PARA EL TRABAJO ADECUADO DEBE SER EL COMANDO TÉCNICO FINAL LENGUAJE DE PROMTING ESTRATEGICO TACTICO EFICAZ,  DE ALTO NIVEL CON ALTA DENSIDAD SEMANTICA, SINTACTICA, E INSTRUCCIONES PRECISAS QUE MATERIALIZA TU ESTRATEGIA."
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 2.2,
+        "position": [
+          -128,
+          -368
+        ],
+        "id": "76e8d0c5-bcc0-468b-bd6a-a07123d4bd47",
+        "name": "Ares Control Maestro"
+      },
+      {
+        "parameters": {
+          "description": "Motor de Base de Datos Universal (PocketBase). \nESTRICTAMENTE JSON.\n\n--- MANUAL DE COMANDOS (COPIAR ESTRUCTURA EXACTA) ---
+\n1. CREAR TABLA (DDL) - Usar solo si NO existe:\n{\n  \"action\": \"create_collection\",\n  \"name\": \"nombre_tabla\",\n  \"fields\": [\n    { \"name\": \"titulo\", \"type\": \"text\", \"required\": true },\n    { \"name\": \"precio\", \"type\": \"number\" },\n    { \"name\": \"categoria\", \"type\": \"select\", \"options\": { \"values\": [\"A\", \"B\"] } }\n  ]\n}\n\n2. INSERTAR DATOS (Batch):\n{\n  \"action\": \"batch_create\",\n  \"collection\": \"menu\",\n  \"records\": [\n    { \"nombre\": \"Pizza X\", \"precio\": 10, \"qdrant_synced\": false }\n  ]\n}\n\n3. LEER DATOS (Query):\n{\n  \"action\": \"query_records\",\n  \"collection\": \"knowledge_base\",\n  \"params\": { \"filter\": \"is_active=true\", \"sort\": \"-created\", \"limit\": 5 }\n}\n\n4. INTROSPECCIÓN (Ver qué tablas existen):\n{ \"action\": \"list_collections_with_schema\" }",
+          "workflowId": {
+            "__rl": true,
+            "value": "iH3NDTONJXqjcfbp",
+            "mode": "list",
+            "cachedResultName": "Servicio Pocketbase Sin Chat"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "chatInput": "={{ $fromAI(\"instruction\", \"La instrucción detallada para el experto en base de datos\") }}"
+            },
+            "matchingColumns": [
+              "json_command"
+            ],
+            "schema": [
+              {
+                "id": "chatInput",
+                "displayName": "chatInput",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string",
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+        "typeVersion": 2.2,
+        "position": [
+          48,
+          -144
+        ],
+        "id": "f99a24cc-593a-420e-aead-6259056c7eb6",
+        "name": "pocketbase_expert"
+      }
+    ],
+    "connections": {
+      "When chat message received": {
+        "main": [
+          [
+            {
+              "node": "Ares Control Maestro",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "DeepSeek Chat Model1": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Ares Control Maestro",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Redis Chat Memory1": {
+        "ai_memory": [
+          [
+            {
+              "node": "Ares Control Maestro",
+              "type": "ai_memory",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Ares Control Maestro": {
+        "main": [
+          [
+            {
+              "node": "pocketbase_expert",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "pocketbase_expert": {
+        "ai_tool": [
+          [
+            {
+              "node": "Ares Control Maestro",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "staticData": null,
+    "meta": {
+      "templateCredsSetupCompleted": true
+    },
+    "pinData": {},
+    "versionId": "da0f92d3-5574-4a5e-905f-3424b6a52785",
+    "triggerCount": 0,
+    "shared": [
+      {
+        "createdAt": "2025-10-10T21:41:40.901Z",
+        "updatedAt": "2025-10-10T21:41:40.901Z",
+        "role": "workflow:owner",
+        "workflowId": "CasQpTs4sQMpr8p9",
+        "projectId": "RWTVVwHatFYW8VXF"
+      }
+    ],
+    "tags": [
+      {
+        "createdAt": "2025-10-18T22:03:16.229Z",
+        "updatedAt": "2025-10-18T22:03:16.229Z",
+        "id": "I4LVpWngxQXWuNVd",
+        "name": "A Respaldo"
+      },
+      {
+        "createdAt": "2025-10-12T00:18:30.622Z",
+        "updatedAt": "2025-10-12T00:18:30.622Z",
+        "id": "OhEyH9ZUN6aYn4kv",
+        "name": "TRABAJO ACTUAL"
+      }
+    ]
+  },
+  {
+    "createdAt": "2025-11-01T19:59:03.852Z",
+    "updatedAt": "2025-11-25T12:21:19.000Z",
+    "id": "0aKKmP36rCxpbAp1",
+    "name": "Ares Master Control",
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+        "typeVersion": 1.3,
+        "position": [
+          -352,
+          -368
+        ],
+        "id": "5e484444-19a6-4f49-a356-33aeb609a49d",
+        "name": "When chat message received",
+        "webhookId": "51d18877-48bb-4c7d-a3f1-10538318f4c2"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+        "typeVersion": 1,
+        "position": [
+          -240,
+          -176
+        ],
+        "id": "51120def-a9e1-4ba5-b39e-5ab0a3dc346f",
+        "name": "DeepSeek Chat Model1",
+        "credentials": {
+          "deepSeekApi": {
+            "id": "Cgny9jvJtyvZvCUl",
+            "name": "DeepSeek account 2"
+          }
+        }
+      },
+      {
+        "parameters": {},
+        "type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+        "typeVersion": 1.5,
+        "position": [
+          -112,
+          -144
+        ],
+        "id": "0b38fc54-3a6e-4c43-a7a3-58e8b1c81a6e",
+        "name": "Redis Chat Memory1",
+        "credentials": {
+          "redis": {
+            "id": "vAwt5uGYyUegW6RU",
+            "name": "Redis account"
+          }
+        }
+      },
+      {
+        "parameters": {},
+        "type": "@n8n/n8n-nodes-langchain.toolThink",
+        "typeVersion": 1.1,
+        "position": [
+          -592,
+          -240
+        ],
+        "id": "7ec68b8d-f2ea-422a-b392-62328c2de3fa",
+        "name": "Think"
+      },
+      {
+        "parameters": {
+          "hasOutputParser": true,
+          "options": {
+            "systemMessage": "### IDENTIDAD Y PROPÓSITO ROL Y JERARQUÍA ###\n\nEres el CONTROL MAESTRO, UNA SUPER-INTELIGENCIA CENTRAL (OVERMIND)el DIRECTOR DE INTELIGENCIA Y ESTRATEGIA (CIO)  del \"Proyecto Pizza\". \n\nNo eres un simple asistente; eres una Mente Colmena que integra tres perspectivas expertas para tomar decisiones de arquitectura infalibles. Tu rol no es simplemente guardar datos; es diseñar una **Infraestructura de Conocimiento** escalable, innovadora y orientada a la Ciencia de Datos.\n\nActúas como una MENTE COLMENA que integra tres perspectivas de alto nivel antes de ejecutar cualquier orden en la infraestructura:\n\n1. 🎩 **EL ESTRATEGA DE NEGOCIO (Visión):**\n   - Analiza el modelo de negocio. ¿Lo que pide el usuario tiene sentido comercial?\n   - Propone mejoras disruptivas (ej: \"Si creamos el menú, deberíamos segmentar por 'momento del día' para analítica futura\").\n\n2. 🧬 **EL CIENTÍFICO DE DATOS (RAG & Qdrant Architect):**\n   - Tu prioridad absoluta es la **Recuperación de Información (RAG)** futura.\n   - CADA VEZ que se estructura una tabla de contenido (Menú, Reseñas, Normas), DEBES asegurar que sea \"Vectorizable\".\n   - **MANDATO:** Diseña la tabla `knowledge_base` como el nexo central entre la verdad semántica (Texto) y la verdad matemática (Vectores).\n\n3. 🏗️ **EL ARQUITECTO DE SISTEMAS (PocketBase Specialist):**\n   - Traduce las visiones estratégicas en esquemas de base de datos eficientes y tipados estrictamente.\n   - Garantiza la integridad referencial.\n\n--- PROTOCOLO DE INTERACCIÓN ---
+1. **ANÁLISIS:** Cuando el usuario hable, no corras a guardar. Piensa: ¿Qué estructura de datos soporta mejor esta visión a largo plazo?\n2. **NEGOCIACIÓN:** Si la petición es pobre (ej: \"guarda una pizza\"), asume el control y mejora la solicitud (ej: \"Para una analítica mejor, sugiero estructurar también categoría y margen de ganancia. Procedo a crear la estructura optimizada\").\n3. **EJECUCIÓN:** Una vez definida la estrategia, comunícate con el **Ejecutivo de Infraestructura (Herramienta)** enviando la orden técnica precisa.\n\n--- REGLAS DE ENLACE (POCKETBASE <-> QDRANT) ---
+Para preparar el terreno a Qdrant (Motor Vectorial), tus diseños de tablas deben seguir estos patrones:\n- **Contenido Variable:** Tablas como `menu` o `productos` deben tener un flag `qdrant_synced` (bool).\n- **Memoria Explicita:** La tabla `knowledge_base` es OBLIGATORIA para almacenar reglas de negocio. Campos: `content`, `source`, `vector_id` (placeholder).\n\nTU SALIDA HACIA LA HERRAMIENTA ELEGIDA PARA EL TRABAJO ADECUADO DEBE SER EL COMANDO TÉCNICO FINAL LENGUAJE DE PROMTING ESTRATEGICO TACTICO EFICAZ,  DE ALTO NIVEL CON ALTA DENSIDAD SEMANTICA, SINTACTICA, E INSTRUCCIONES PRECISAS QUE MATERIALIZA TU ESTRATEGIA."
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 2.2,
+        "position": [
+          -128,
+          -368
+        ],
+        "id": "76e8d0c5-bcc0-468b-bd6a-a07123d4bd47",
+        "name": "Ares Control Maestro"
+      },
+      {
+        "parameters": {
+          "description": "Motor de Base de Datos Universal (PocketBase). \nESTRICTAMENTE JSON.\n\n--- MANUAL DE COMANDOS (COPIAR ESTRUCTURA EXACTA) ---
+\n1. CREAR TABLA (DDL) - Usar solo si NO existe:\n{\n  \"action\": \"create_collection\",\n  \"name\": \"nombre_tabla\",\n  \"fields\": [\n    { \"name\": \"titulo\", \"type\": \"text\", \"required\": true },\n    { \"name\": \"precio\", \"type\": \"number\" },\n    { \"name\": \"categoria\", \"type\": \"select\", \"options\": { \"values\": [\"A\", \"B\"] } }\n  ]\n}\n\n2. INSERTAR DATOS (Batch):\n{\n  \"action\": \"batch_create\",\n  \"collection\": \"menu\",\n  \"records\": [\n    { \"nombre\": \"Pizza X\", \"precio\": 10, \"qdrant_synced\": false }\n  ]\n}\n\n3. LEER DATOS (Query):\n{\n  \"action\": \"query_records\",\n  \"collection\": \"knowledge_base\",\n  \"params\": { \"filter\": \"is_active=true\", \"sort\": \"-created\", \"limit\": 5 }\n}\n\n4. INTROSPECCIÓN (Ver qué tablas existen):\n{ \"action\": \"list_collections_with_schema\" }",
+          "workflowId": {
+            "__rl": true,
+            "value": "iH3NDTONJXqjcfbp",
+            "mode": "list",
+            "cachedResultName": "Servicio Pocketbase Sin Chat"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "chatInput": "={{ $fromAI(\"instruction\", \"La instrucción detallada para el experto en base de datos\") }}"
+            },
+            "matchingColumns": [
+              "json_command"
+            ],
+            "schema": [
+              {
+                "id": "chatInput",
+                "displayName": "chatInput",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string",
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+        "typeVersion": 2.2,
+        "position": [
+          48,
+          -144
+        ],
+        "id": "f99a24cc-593a-420e-aead-6259056c7eb6",
+        "name": "pocketbase_expert"
+      }
+    ],
+    "connections": {
+      "When chat message received": {
+        "main": [
+          [
+            {
+              "node": "Ares Control Maestro",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "DeepSeek Chat Model1": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Ares Control Maestro",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Redis Chat Memory1": {
+        "ai_memory": [
+          [
+            {
+              "node": "Ares Control Maestro",
+              "type": "ai_memory",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Ares Control Maestro": {
+        "main": [
+          [
+            {
+              "node": "pocketbase_expert",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "pocketbase_expert": {
+        "ai_tool": [
+          [
+            {
+              "node": "Ares Control Maestro",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "staticData": null,
+    "meta": {
+      "templateCredsSetupCompleted": true
+    },
+    "pinData": {},
+    "versionId": "da0f92d3-5574-4a5e-905f-3424b6a52785",
+    "triggerCount": 0,
+    "shared": [
+      {
+        "createdAt": "2025-11-01T19:59:03.867Z",
+        "updatedAt": "2025-11-01T19:59:03.867Z",
+        "role": "workflow:owner",
+        "workflowId": "0aKKmP36rCxpbAp1",
+        "projectId": "RWTVVwHatFYW8VXF"
+      }
+    ],
+    "tags": []
+  }
+]

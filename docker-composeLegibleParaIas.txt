@@ -1,0 +1,132 @@
+networks:
+  pizza_net:
+    driver: bridge
+
+services:
+
+  # 1. POCKETBASE (Tu Base de Datos Existente)
+  pocketbase:
+    image: ghcr.io/muchobien/pocketbase:latest
+    container_name: pizza_pocketbase
+    restart: unless-stopped
+    command: ["serve", "--http=0.0.0.0:8090", "--dev"]
+    ports:
+      - "8090:8090"
+    volumes:
+      # RUTA ABSOLUTA REAL DEL USUARIO
+      - ./volumes/pb_data:/pb_data
+    environment:
+      - PB_ENCRYPTION_KEY=${PB_ENCRYPTION_KEY}
+    networks:
+      - pizza_net
+    deploy:
+      resources:
+        limits:
+          memory: 150M
+
+  # 2. REDIS (Memoria Caché para N8N)
+  redis:
+    image: redis:alpine
+    container_name: pizza_redis
+    restart: unless-stopped
+    networks:
+      - pizza_net
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+
+  # 3. VECTOR FACTORY (Servicio de Embeddings Local)
+  vector-factory:
+    build: 
+      context: ./services/vector-factory
+    container_name: pizza_vector_factory
+    restart: unless-stopped
+    expose:
+      - "8001" # Solo visible internamente
+    networks:
+      - pizza_net
+    deploy:
+      resources:
+        limits:
+          memory: 1.2G # Espacio para modelos en RAM
+
+  # 4. QDRANT (Base Vectorial - Modo Disco)
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: pizza_qdrant
+    restart: unless-stopped
+    ports:
+      - "6333:6333"
+    volumes:
+      - ./volumes/qdrant_storage:/qdrant/storage
+    environment:
+      # CONFIGURACIÓN CRÍTICA PARA 8GB RAM
+      - QDRANT__STORAGE__ON_DISK_VECTORS=true
+      - QDRANT__STORAGE__ON_DISK_PAYLOAD=true
+      - QDRANT__STORAGE__OPTIMIZERS__MEM_LIMIT_MB=256
+    networks:
+      - pizza_net
+    deploy:
+      resources:
+        limits:
+          memory: 600M
+
+  # 5. N8N (Orquestador con Python/Cognee integrado)
+  n8n:
+    build:
+      context: ./services/n8n-custom
+    container_name: pizza_n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=${SUBDOMAIN}.${DOMAIN_NAME}
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=https
+      - WEBHOOK_URL=https://${SUBDOMAIN}.${DOMAIN_NAME}/
+      - GENERIC_TIMEZONE=America/Caracas
+      # VARIABLES DE ENLACE INTERNO
+      - PB_URL=http://pocketbase:8090
+      - REDIS_HOST=redis
+      - VECTOR_URL=http://vector-factory:8001/vectorize
+      # API KEYS
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+    volumes:
+      - ./volumes/n8n_data:/home/node/.n8n
+      # Mapeo de scripts para desarrollo rápido
+      - ./services/n8n-custom/scripts:/home/node/scripts
+    depends_on:
+      - pocketbase
+      - qdrant
+      - vector-factory
+      - redis
+    networks:
+      - pizza_net
+    deploy:
+      resources:
+        limits:
+          memory: 1.5G
+
+  # 6. OBRERO (Trabajador Determinista de Sincronización)
+  obrero:
+    build:
+      context: ./services/obrero
+    container_name: pizza_obrero
+    restart: unless-stopped
+    environment:
+      - POCKETBASE_URL=http://pocketbase:8090
+      - VECTOR_FACTORY_URL=http://vector-factory:8001/vectorize
+      - QDRANT_URL=http://qdrant:6333
+      - POCKETBASE_ADMIN_EMAIL=admin@pizzaproject.local
+      - POCKETBASE_ADMIN_PASSWORD=SuperSecurePassword123!
+    depends_on:
+      - pocketbase
+      - qdrant
+      - vector-factory
+    networks:
+      - pizza_net
+    deploy:
+      resources:
+        limits:
+          memory: 256M

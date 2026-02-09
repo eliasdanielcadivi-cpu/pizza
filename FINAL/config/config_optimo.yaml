@@ -1,0 +1,36 @@
+# Configuración Táctica Híbrida (Local / DeepSeek)
+
+general:
+  dataset_name: "dataset_tactico_v1"
+  documento_path: "data/maestro.md"
+
+embedding_config:
+  # Mantenemos FastEmbed (Local, rápido, bajo consumo)
+  provider: "fastembed"
+  model: "BAAI/bge-small-en-v1.5"
+  dimensions: 384
+  huggingface_tokenizer: "BAAI/bge-small-en-v1.5"
+
+llm_config:
+  active_profile: "deepseek" 
+  
+  profiles:
+    ollama:
+      provider: "ollama"
+      model: "qwen2.5:3b"
+      endpoint: "http://localhost:11434/v1"
+      api_key: "ollama"
+    
+    deepseek:
+      # Usamos "custom" para que Cognee pase el string directo a LiteLLM
+      provider: "custom" 
+      # LiteLLM exige el prefijo "deepseek/"
+      model: "deepseek/deepseek-chat" 
+      endpoint: "https://api.deepseek.com"
+      api_key: "sk-1a9b774d47824cc4a6f08cf59ef177df"
+
+database_config:
+  graph_provider: "kuzu"
+  vector_provider: "lancedb"
+  root_path: "db_optimo"
+  vector_db_path: "db_optimo/lancedb_data"

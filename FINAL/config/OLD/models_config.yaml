@@ -1,0 +1,58 @@
+# Matriz de Pruebas de Embeddings y Cognificación
+# Este archivo permite al script de prueba cambiar el motor de "sentido" del sistema.
+
+models:
+  # 1. ALL-MINILM: La base de referencia. 
+  # Ventaja: Consumo nulo (45MB). Desventaja: Poca profundidad semántica.
+  - name: "all-minilm:latest"
+    label: "All-MiniLM (Velocidad Base)"
+    provider: "ollama"
+    dimensions: 384
+    prefix_doc: ""
+    prefix_query: ""
+
+  # 2. NOMIC EMBED v1.5: El estándar de la industria para modelos abiertos.
+  # Ventaja: Muy eficiente en CPU gracias a FastEmbed (ONNX).
+  - name: "nomic-ai/nomic-embed-text-v1.5"
+    label: "Nomic v1.5 (FastEmbed)"
+    provider: "fastembed"
+    dimensions: 768
+    prefix_doc: "search_document: "
+    prefix_query: "search_query: "
+
+  # 3. SNOWFLAKE ARCTIC v2.0: Diseñado específicamente para entornos empresariales.
+  # Ventaja: Excelente para detectar matices en documentos técnicos.
+  - name: "snowflake-arctic-embed2:latest"
+    label: "Snowflake Arctic v2.0"
+    provider: "ollama"
+    dimensions: 768
+    prefix_doc: ""
+    prefix_query: "Represent this sentence for searching relevant passages: "
+
+  # 4. GOOGLE GEMMA 300M: Un modelo de lenguaje usado como embedding.
+  # Ventaja: Entiende mejor la gramática compleja.
+  - name: "embeddinggemma:latest"
+    label: "Google Gemma 300M"
+    provider: "ollama"
+    dimensions: 768
+    prefix_doc: "passage: "
+    prefix_query: "query: "
+
+  # 5. JINA V3: El modelo de mayor calidad que puede soportar una CPU moderna.
+  # Ventaja: Soporta múltiples idiomas y contextos largos de forma nativa.
+  - name: "jinaai/jina-embeddings-v3"
+    label: "Jina Embeddings v3"
+    provider: "fastembed"
+    dimensions: 1024
+    prefix_doc: ""
+    prefix_query: ""
+
+  # 6. PROPUESTA DE ARQUITECTURA: BGE-SMALL-EN-V1.5
+  # Razón: Es el modelo más eficiente del mundo en el benchmark MTEB.
+  # Consume <100MB de RAM y supera en precisión a modelos 10 veces más grandes.
+  - name: "BAAI/bge-small-en-v1.5"
+    label: "BGE Small v1.5 (Recomendado)"
+    provider: "fastembed"
+    dimensions: 512
+    prefix_doc: ""
+    prefix_query: "Represent this sentence for searching relevant passages: "
