@@ -111,20 +111,15 @@ class TronCLI:
     async def initialize_db(self):
         """Inicializa y conecta el gestor de la base de datos."""
         self.db_manager = TronDBManager()
-        user = self.config['keys'].get('pocketbase_user')
-        password = self.config['keys'].get('pocketbase_pass')
-        
-        if not user or not password:
-            logging.critical(f"{C_RED}Error Crítico: 'pocketbase_user' o 'pocketbase_pass' no encontrados en tron_config.yaml.{C_RESET}")
-            sys.exit(1)
 
-        if await self.db_manager.connect(user, password):
+        if await self.db_manager.connect():
             await self.db_manager.init_db_collections()
             # Sincronizar mercado en segundo plano para no retrasar el inicio
             openrouter_key = self.config['keys'].get('openrouter_live', '')
-            asyncio.create_task(self.db_manager.sync_market_data(openrouter_key))
+            if openrouter_key:
+                asyncio.create_task(self.db_manager.sync_market_data(openrouter_key))
         else:
-            logging.critical(f"{C_RED}No se pudo conectar a la base de datos. TRON no puede continuar.{C_RESET}")
+            logging.critical(f"{C_RED}No se pudo conectar al sistema de almacenamiento. TRON no puede continuar.{C_RESET}")
             sys.exit(1)
 
     def build_environment(self, profile_name, model_override=None):
@@ -187,7 +182,9 @@ class TronCLI:
 
             # Obtener modelos disponibles de OpenRouter
             try:
-                all_models = await self.db_manager.client.collection("openrouter_models").get_full_list()
+                # Leer modelos desde el archivo JSON
+                all_models_dict = await self.db_manager._get_all_models()
+                all_models = list(all_models_dict.values()) if all_models_dict else []
 
                 # Filtrar y mostrar modelos gratuitos y de bajo costo
                 free_models = [model for model in all_models if float(model.get('price_prompt', 1)) == 0.0 and float(model.get('price_completion', 1)) == 0.0]
