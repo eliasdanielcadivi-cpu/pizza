@@ -9,6 +9,15 @@ import logging
 import subprocess
 from pathlib import Path
 
+# Agregar el directorio real del script al PYTHONPATH para encontrar tron_lib.py
+# Los enlaces duros no tienen un "origen", así que usamos una ruta base fija
+TRON_BASE_DIR = Path("/home/daniel/tron/programas/ProyectoPizza/TRON/bin")
+if str(TRON_BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(TRON_BASE_DIR))
+
+# Rutas base del proyecto (usando ruta fija para soportar enlaces duros)
+TRON_ROOT = TRON_BASE_DIR.parent  # /home/daniel/tron/programas/ProyectoPizza/TRON
+
 try:
     from tron_lib import TronDBManager
 except ImportError as e:
@@ -23,7 +32,7 @@ C_YELLOW = "\033[93m"
 C_RED = "\033[91m"
 C_MAGENTA = "\033[95m"
 C_BOLD = "\033[1m"
-LOG_FILE = Path(__file__).resolve().parent.parent / "resultados/debug_install.log"
+LOG_FILE = TRON_ROOT / "resultados/debug_install.log"
 
 class TronCLI:
     """
@@ -100,7 +109,7 @@ class TronCLI:
 
     def load_config(self):
         """Carga el archivo de configuración tron_config.yaml."""
-        config_path = Path(__file__).resolve().parent / "tron_config.yaml"
+        config_path = TRON_BASE_DIR / "tron_config.yaml"
         if not config_path.exists():
             logging.critical(f"{C_RED}Error Crítico: No se encuentra {config_path}{C_RESET}")
             sys.exit(1)
