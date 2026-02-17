@@ -1,0 +1,3 @@
+```bash
+tron claude -p --dangerously-skip-permissions "Hola. Por favor, busca en la web 'qué es la pizza napolitana'. Luego, toma los resultados de al menos 3 fuentes diferentes, extrae el contenido principal y guarda todo en un archivo llamado 'investigacion_claude.json' en el directorio actual. El formato del JSON debe ser una lista de objetos, donde cada objeto tenga las claves 'url' y 'contenido'."
+```

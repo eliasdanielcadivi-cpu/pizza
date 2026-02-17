@@ -30,11 +30,11 @@ cache.sqlite
 Thumbs.db
 
 # Gemini CLI specific
-.gemini/
+#.gemini/
 
 # Additional project-specific ignores
-.claude/
-.qwen/
+#.claude/
+#.qwen/
 BD/cognee/Documentacion/definitiva/
 BD/cognee/gestion/Ordenado/
 BD/pkb/
@@ -43,7 +43,6 @@ BD/db_optimo/
 FINAL/db/
 FINAL/db_optimo/
 FINAL/models/
-TRON/
 docs/conee/SABIDURIA/
 docs/conee/output/
 gestion-pizza/pruebas-pocketbase/Documentacion/site-master/
